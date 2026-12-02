@@ -1,0 +1,36 @@
+
+=== band, cost = 0 bp ===
+  iter     1  risk    0.1910  (  0.4s)
+  iter   500  risk    0.0657  (112.5s)
+  iter  1000  risk    0.0642  (221.5s)
+  iter  1500  risk    0.0638  (331.9s)
+
+=== band, cost = 5 bp ===
+  iter     1  risk    0.1834  (  0.2s)
+  iter   500  risk    0.1865  (111.6s)
+  iter  1000  risk    0.1853  (223.2s)
+  iter  1500  risk    0.1850  (338.4s)
+
+=== band, cost = 10 bp ===
+  iter     1  risk    0.3074  (  0.2s)
+  iter   500  risk    0.2929  (108.1s)
+  iter  1000  risk    0.2905  (218.0s)
+  iter  1500  risk    0.2902  (323.6s)
+
+=== band, cost = 20 bp ===
+  iter     1  risk    0.5596  (  0.2s)
+  iter   500  risk    0.4884  (105.4s)
+  iter  1000  risk    0.4820  (215.7s)
+  iter  1500  risk    0.4811  (320.9s)
+
+=== band, cost = 50 bp ===
+  iter     1  risk    1.3487  (  0.2s)
+  iter   500  risk    1.0204  (113.1s)
+  iter  1000  risk    0.9963  (224.0s)
+  iter  1500  risk    0.9927  (335.9s)
+
+=== band, cost = 100 bp ===
+  iter     1  risk    2.7648  (  0.2s)
+  iter   500  risk    1.8390  (102.5s)
+  iter  1000  risk    1.7819  (215.4s)
+  iter  1500  risk    1.7761  (327.7s)

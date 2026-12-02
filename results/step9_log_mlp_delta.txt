@@ -1,0 +1,36 @@
+
+=== mlp_delta, cost = 0 bp ===
+  iter     1  risk   11.4014  (  0.4s)
+  iter   500  risk    0.1702  (107.1s)
+  iter  1000  risk    0.0647  (209.9s)
+  iter  1500  risk    0.0641  (313.3s)
+
+=== mlp_delta, cost = 5 bp ===
+  iter     1  risk   12.8498  (  0.2s)
+  iter   500  risk    0.3364  (104.7s)
+  iter  1000  risk    0.1935  (212.2s)
+  iter  1500  risk    0.1927  (317.2s)
+
+=== mlp_delta, cost = 10 bp ===
+  iter     1  risk   12.8548  (  0.2s)
+  iter   500  risk    0.4564  (105.5s)
+  iter  1000  risk    0.3111  (209.4s)
+  iter  1500  risk    0.3094  (311.6s)
+
+=== mlp_delta, cost = 20 bp ===
+  iter     1  risk   12.8649  (  0.2s)
+  iter   500  risk    0.6785  ( 99.4s)
+  iter  1000  risk    0.5258  (203.2s)
+  iter  1500  risk    0.5201  (303.3s)
+
+=== mlp_delta, cost = 50 bp ===
+  iter     1  risk   12.8952  (  0.2s)
+  iter   500  risk    1.2741  (102.2s)
+  iter  1000  risk    1.0880  (210.5s)
+  iter  1500  risk    1.0739  (317.0s)
+
+=== mlp_delta, cost = 100 bp ===
+  iter     1  risk   12.9457  (  0.2s)
+  iter   500  risk    2.1542  (103.0s)
+  iter  1000  risk    1.9379  (200.1s)
+  iter  1500  risk    1.9143  (307.2s)

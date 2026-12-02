@@ -144,8 +144,9 @@ for c in COSTS[1:]:
     band_curves[f"{c:g}"] = {"lo": lo.tolist(), "hi": hi.tolist(),
                              "ww_half": ww_band_halfwidth(spots, K, p.sigma, p.r, tau, c).tolist(),
                              "ww_scale": row["ww_tuned_scale"]}
-bs_mid = bs_call_delta(spots, K, tau, p.sigma, p.r)
-save_json({"rows": rows, "band_day": k, "spots": spots.tolist(), "bs_delta": bs_mid.tolist(),
+bs_mid = bs_call_delta(spots, K, tau, p.sigma, p.r).numpy()
+spots_np = spots.numpy()
+save_json({"rows": rows, "band_day": k, "spots": spots_np.tolist(), "bs_delta": bs_mid.tolist(),
            "band_curves": band_curves}, "step9_band_network.json")
 
 # --- figure 1: risk relative to delta -------------------------------------------
@@ -173,10 +174,10 @@ fig, axes = plt.subplots(1, len(shown), figsize=(4.4 * len(shown), 4), sharey=Tr
 for ax, c in zip(np.atleast_1d(axes), shown):
     b = band_curves[f"{c:g}"]
     lo, hi, H = np.array(b["lo"]), np.array(b["hi"]), np.array(b["ww_half"])
-    ax.fill_between(spots, lo, hi, color="C3", alpha=0.25, label="learned band")
-    ax.plot(spots, bs_mid, "k-", lw=1, label="BS delta")
-    ax.plot(spots, bs_mid - H, "C1--", lw=1, label="W-W band (theory)")
-    ax.plot(spots, bs_mid + H, "C1--", lw=1)
+    ax.fill_between(spots_np, lo, hi, color="C3", alpha=0.25, label="learned band")
+    ax.plot(spots_np, bs_mid, "k-", lw=1, label="BS delta")
+    ax.plot(spots_np, bs_mid - H, "C1--", lw=1, label="W-W band (theory)")
+    ax.plot(spots_np, bs_mid + H, "C1--", lw=1)
     ax.set(xlabel="spot", title=f"{c * 1e4:.0f} bp, day {k}")
 np.atleast_1d(axes)[0].set_ylabel("holding")
 np.atleast_1d(axes)[0].legend(fontsize=8, loc="upper left")

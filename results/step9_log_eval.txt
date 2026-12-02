@@ -1,0 +1,96 @@
+
+cost 0 bp
+  BS delta               risk   0.0670   turnover 2.739
+  MLP (Step 6)           risk   0.0696   turnover 2.739
+  MLP + delta input      risk   0.0638   turnover 2.729
+  band net, no delta     risk   0.0693   turnover 2.612
+  band net               risk   0.0635   turnover 2.698
+    band-mlp             -0.0061  [-0.0081, -0.0040]
+    band-delta           -0.0035  [-0.0050, -0.0020]
+    band-mlp_delta       -0.0003  [-0.0009, +0.0004]
+    band-band_free       -0.0058  [-0.0078, -0.0038]
+    band_free-mlp        -0.0003  [-0.0013, +0.0008]
+    mlp_delta-mlp        -0.0058  [-0.0073, -0.0042]
+
+cost 5 bp  (W-W tuned scale 0.25)
+  BS delta               risk   0.2092   turnover 2.739
+  W-W band, theory       risk   0.2179   turnover 1.757
+  W-W band, tuned        risk   0.1932   turnover 2.333
+  MLP (Step 6)           risk   0.1964   turnover 2.413
+  MLP + delta input      risk   0.1916   turnover 2.428
+  band net, no delta     risk   0.1901   turnover 2.166
+  band net               risk   0.1844   turnover 2.172
+    band-mlp             -0.0119  [-0.0141, -0.0097]
+    band-ww_tuned        -0.0088  [-0.0107, -0.0069]
+    band-delta           -0.0248  [-0.0277, -0.0216]
+    band-mlp_delta       -0.0072  [-0.0089, -0.0055]
+    band-band_free       -0.0056  [-0.0076, -0.0038]
+    band_free-mlp        -0.0063  [-0.0081, -0.0044]
+    mlp_delta-mlp        -0.0047  [-0.0062, -0.0033]
+
+cost 10 bp  (W-W tuned scale 0.5)
+  BS delta               risk   0.3531   turnover 2.739
+  W-W band, theory       risk   0.3309   turnover 1.661
+  W-W band, tuned        risk   0.3015   turnover 1.961
+  MLP (Step 6)           risk   0.3123   turnover 2.216
+  MLP + delta input      risk   0.3078   turnover 2.253
+  band net, no delta     risk   0.2958   turnover 1.954
+  band net               risk   0.2899   turnover 1.966
+    band-mlp             -0.0224  [-0.0251, -0.0196]
+    band-ww_tuned        -0.0116  [-0.0141, -0.0093]
+    band-delta           -0.0632  [-0.0676, -0.0587]
+    band-mlp_delta       -0.0179  [-0.0203, -0.0155]
+    band-band_free       -0.0059  [-0.0080, -0.0039]
+    band_free-mlp        -0.0165  [-0.0190, -0.0141]
+    mlp_delta-mlp        -0.0045  [-0.0063, -0.0028]
+
+cost 20 bp  (W-W tuned scale 0.5)
+  BS delta               risk   0.6455   turnover 2.739
+  W-W band, theory       risk   0.5412   turnover 1.571
+  W-W band, tuned        risk   0.5061   turnover 1.858
+  MLP (Step 6)           risk   0.5224   turnover 1.972
+  MLP + delta input      risk   0.5168   turnover 2.023
+  band net, no delta     risk   0.4868   turnover 1.752
+  band net               risk   0.4807   turnover 1.759
+    band-mlp             -0.0417  [-0.0453, -0.0380]
+    band-ww_tuned        -0.0254  [-0.0292, -0.0219]
+    band-delta           -0.1648  [-0.1715, -0.1581]
+    band-mlp_delta       -0.0362  [-0.0394, -0.0328]
+    band-band_free       -0.0062  [-0.0084, -0.0041]
+    band_free-mlp        -0.0356  [-0.0390, -0.0319]
+    mlp_delta-mlp        -0.0055  [-0.0079, -0.0031]
+
+cost 50 bp  (W-W tuned scale 0.75)
+  BS delta               risk   1.5599   turnover 2.739
+  W-W band, theory       risk   1.1535   turnover 1.464
+  W-W band, tuned        risk   1.0957   turnover 1.565
+  MLP (Step 6)           risk   1.0762   turnover 1.687
+  MLP + delta input      risk   1.0706   turnover 1.697
+  band net, no delta     risk   1.0016   turnover 1.526
+  band net               risk   0.9928   turnover 1.514
+    band-mlp             -0.0834  [-0.0890, -0.0773]
+    band-ww_tuned        -0.1029  [-0.1111, -0.0952]
+    band-delta           -0.5671  [-0.5797, -0.5539]
+    band-mlp_delta       -0.0778  [-0.0834, -0.0723]
+    band-band_free       -0.0089  [-0.0114, -0.0063]
+    band_free-mlp        -0.0746  [-0.0798, -0.0687]
+    mlp_delta-mlp        -0.0056  [-0.0086, -0.0023]
+
+cost 100 bp  (W-W tuned scale 0.5)
+  BS delta               risk   3.1987   turnover 2.739
+  W-W band, theory       risk   2.2069   turnover 1.388
+  W-W band, tuned        risk   2.0895   turnover 1.631
+  MLP (Step 6)           risk   1.9109   turnover 1.515
+  MLP + delta input      risk   1.9132   turnover 1.526
+  band net, no delta     risk   1.7908   turnover 1.394
+  band net               risk   1.7830   turnover 1.383
+    band-mlp             -0.1279  [-0.1395, -0.1131]
+    band-ww_tuned        -0.3065  [-0.3246, -0.2868]
+    band-delta           -1.4158  [-1.4405, -1.3890]
+    band-mlp_delta       -0.1303  [-0.1421, -0.1153]
+    band-band_free       -0.0079  [-0.0119, -0.0028]
+    band_free-mlp        -0.1201  [-0.1299, -0.1073]
+    mlp_delta-mlp        +0.0023  [-0.0004, +0.0053]
+  saved results/step9_risk_vs_cost.png
+  saved results/step9_learned_band.png
+  saved results/step9_sample_path.png
