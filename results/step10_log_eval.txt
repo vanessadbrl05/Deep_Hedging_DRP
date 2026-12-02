@@ -1,0 +1,180 @@
+
+A. true sigma = 10%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   0.5019   turnover 2.220
+  delta_true         risk   0.5905   turnover 2.771
+  ww_true            risk   0.4001   turnover 1.692
+  mlp                risk   0.4168   turnover 1.663
+  band               risk   0.4018   turnover 1.430
+  robust             risk   0.4429   turnover 1.400
+  volaware           risk   0.3615   turnover 1.505
+  specialist         risk   0.3529   turnover 1.451
+    band-delta_true          -0.1887  [-0.1973, -0.1802]
+    robust-delta_true        -0.1475  [-0.1577, -0.1370]
+    volaware-delta_true      -0.2290  [-0.2352, -0.2230]
+    volaware-ww_true         -0.0387  [-0.0419, -0.0352]
+    volaware-specialist      +0.0086  [+0.0067, +0.0104]
+    robust-volaware          +0.0815  [+0.0758, +0.0876]
+
+A. true sigma = 15%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   0.5591   turnover 2.517
+  delta_true         risk   0.6143   turnover 2.752
+  ww_true            risk   0.4517   turnover 1.787
+  mlp                risk   0.4699   turnover 1.836
+  band               risk   0.4373   turnover 1.594
+  robust             risk   0.5104   turnover 1.549
+  volaware           risk   0.4234   turnover 1.648
+    band-delta_true          -0.1771  [-0.1849, -0.1699]
+    robust-delta_true        -0.1039  [-0.1145, -0.0931]
+    volaware-delta_true      -0.1909  [-0.1978, -0.1851]
+    volaware-ww_true         -0.0282  [-0.0320, -0.0247]
+    robust-volaware          +0.0870  [+0.0803, +0.0937]
+
+A. true sigma = 20%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   0.6455   turnover 2.739
+  delta_true         risk   0.6455   turnover 2.739
+  ww_true            risk   0.5061   turnover 1.858
+  mlp                risk   0.5224   turnover 1.972
+  band               risk   0.4807   turnover 1.759
+  robust             risk   0.5541   turnover 1.703
+  volaware           risk   0.4817   turnover 1.775
+  specialist         risk   0.4807   turnover 1.759
+    band-delta_true          -0.1648  [-0.1715, -0.1581]
+    robust-delta_true        -0.0914  [-0.1019, -0.0808]
+    volaware-delta_true      -0.1638  [-0.1704, -0.1572]
+    volaware-ww_true         -0.0244  [-0.0280, -0.0210]
+    volaware-specialist      +0.0010  [+0.0002, +0.0018]
+    robust-volaware          +0.0724  [+0.0654, +0.0788]
+
+A. true sigma = 25%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   0.8364   turnover 2.916
+  delta_true         risk   0.6996   turnover 2.735
+  ww_true            risk   0.5760   turnover 1.922
+  mlp                risk   0.6202   turnover 2.091
+  band               risk   0.5850   turnover 1.924
+  robust             risk   0.5833   turnover 1.854
+  volaware           risk   0.5476   turnover 1.896
+    band-delta_true          -0.1147  [-0.1231, -0.1055]
+    robust-delta_true        -0.1163  [-0.1268, -0.1053]
+    volaware-delta_true      -0.1520  [-0.1603, -0.1436]
+    volaware-ww_true         -0.0283  [-0.0330, -0.0240]
+    robust-volaware          +0.0357  [+0.0303, +0.0408]
+
+A. true sigma = 30%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   1.1693   turnover 3.070
+  delta_true         risk   0.7500   turnover 2.737
+  ww_true            risk   0.6480   turnover 1.974
+  mlp                risk   0.7881   turnover 2.194
+  band               risk   0.8067   turnover 2.078
+  robust             risk   0.6260   turnover 1.990
+  volaware           risk   0.6127   turnover 1.995
+  specialist         risk   0.6121   turnover 1.987
+    band-delta_true          +0.0567  [+0.0403, +0.0724]
+    robust-delta_true        -0.1240  [-0.1332, -0.1149]
+    volaware-delta_true      -0.1373  [-0.1460, -0.1286]
+    volaware-ww_true         -0.0354  [-0.0408, -0.0302]
+    volaware-specialist      +0.0005  [-0.0002, +0.0012]
+    robust-volaware          +0.0133  [+0.0104, +0.0163]
+
+A. true sigma = 40%  (hedgers trained at 20% unless noted)
+  delta_assumed      risk   2.5727   turnover 3.284
+  delta_true         risk   0.8950   turnover 2.731
+  ww_true            risk   0.8087   turnover 2.051
+  mlp                risk   1.5274   turnover 2.365
+  band               risk   1.7734   turnover 2.332
+  robust             risk   0.9160   turnover 2.220
+  volaware           risk   0.7545   turnover 2.117
+  specialist         risk   0.7534   turnover 2.139
+    band-delta_true          +0.8784  [+0.7755, +1.0003]
+    robust-delta_true        +0.0209  [-0.0006, +0.0447]
+    volaware-delta_true      -0.1405  [-0.1554, -0.1270]
+    volaware-ww_true         -0.0542  [-0.0647, -0.0435]
+    volaware-specialist      +0.0011  [-0.0006, +0.0027]
+    robust-volaware          +0.1615  [+0.1349, +0.1904]
+
+B. true drift = -50%
+  delta              risk   0.5666   turnover 2.344
+  ww                 risk   0.4421   turnover 1.531
+  mlp                risk   0.6377   turnover 1.706
+  band               risk   0.5741   turnover 1.489
+  robust             risk   0.7546   turnover 1.457
+  volaware           risk   0.5798   turnover 1.502
+    band-delta               +0.0075  [-0.0003, +0.0145]
+    band-ww                  +0.1320  [+0.1275, +0.1363]
+    mlp-delta                +0.0711  [+0.0632, +0.0794]
+
+B. true drift = -20%
+  delta              risk   0.6115   turnover 2.577
+  ww                 risk   0.4671   turnover 1.708
+  mlp                risk   0.5562   turnover 1.854
+  band               risk   0.5069   turnover 1.637
+  robust             risk   0.6042   turnover 1.589
+  volaware           risk   0.5119   turnover 1.651
+    band-delta               -0.1046  [-0.1113, -0.0968]
+    band-ww                  +0.0398  [+0.0359, +0.0441]
+    mlp-delta                -0.0553  [-0.0629, -0.0469]
+
+B. true drift = +5%
+  delta              risk   0.6455   turnover 2.739
+  ww                 risk   0.5061   turnover 1.858
+  mlp                risk   0.5224   turnover 1.972
+  band               risk   0.4807   turnover 1.759
+  robust             risk   0.5541   turnover 1.703
+  volaware           risk   0.4817   turnover 1.775
+    band-delta               -0.1648  [-0.1715, -0.1581]
+    band-ww                  -0.0254  [-0.0292, -0.0219]
+    mlp-delta                -0.1231  [-0.1306, -0.1153]
+
+B. true drift = +20%
+  delta              risk   0.6610   turnover 2.800
+  ww                 risk   0.5335   turnover 1.932
+  mlp                risk   0.5253   turnover 2.030
+  band               risk   0.4833   turnover 1.822
+  robust             risk   0.5706   turnover 1.764
+  volaware           risk   0.4823   turnover 1.839
+    band-delta               -0.1778  [-0.1845, -0.1709]
+    band-ww                  -0.0502  [-0.0537, -0.0471]
+    mlp-delta                -0.1358  [-0.1433, -0.1282]
+
+B. true drift = +50%
+  delta              risk   0.6756   turnover 2.856
+  ww                 risk   0.5886   turnover 2.048
+  mlp                risk   0.5621   turnover 2.113
+  band               risk   0.5150   turnover 1.920
+  robust             risk   0.6894   turnover 1.867
+  volaware           risk   0.5093   turnover 1.938
+    band-delta               -0.1606  [-0.1672, -0.1541]
+    band-ww                  -0.0735  [-0.0763, -0.0709]
+    mlp-delta                -0.1135  [-0.1209, -0.1060]
+
+C. Merton jumps (lambda=6.0, total vol 24.6%)
+  delta              risk   4.7620   turnover 2.721
+  delta_totalvol     risk   3.8161   turnover 2.568
+  ww                 risk   4.2655   turnover 1.900
+  mlp                risk   3.5216   turnover 1.997
+  band               risk   3.9748   turnover 1.801
+  robust             risk   2.6051   turnover 1.742
+  volaware_totalvol  risk   3.2085   turnover 1.785
+  merton_trained     risk   1.6055   turnover 1.449
+    band-delta               -0.7871  [-1.5940, +0.3952]
+    band-merton_trained      +2.3694  [+1.3507, +3.0128]
+    robust-merton_trained    +0.9997  [+0.5482, +1.4076]
+    volaware_totalvol-merton_trained +1.6031  [+0.9352, +2.1188]
+    merton_trained-delta_totalvol -2.2106  [-2.8981, -1.3514]
+
+D. Heston (Step 7 test set)
+  delta_const        risk   0.7667   turnover 2.731
+  delta_vol_t        risk   0.7273   turnover 2.762
+  ww_vol_t           risk   0.5856   turnover 1.897
+  mlp                risk   0.6403   turnover 1.982
+  band               risk   0.5969   turnover 1.771
+  robust             risk   0.6506   turnover 1.709
+  volaware_vol_t     risk   0.6016   turnover 1.793
+  heston_trained     risk   0.5632   turnover 1.691
+    band-delta_const         -0.1698  [-0.1806, -0.1593]
+    volaware_vol_t-delta_vol_t -0.1257  [-0.1338, -0.1176]
+    volaware_vol_t-heston_trained +0.0384  [+0.0334, +0.0433]
+    heston_trained-ww_vol_t  -0.0225  [-0.0265, -0.0187]
+    band-heston_trained      +0.0337  [+0.0279, +0.0408]
+  Step 7 published: {'BS delta (const vol)': 0.7667, 'BS delta (vol_t)': 0.7273, 'min-variance delta': 0.7579, 'deep (vol hidden)': 0.6162, 'deep (vol as state)': 0.608}
+  saved results/step10_vol_and_drift.png
+  saved results/step10_jumps_and_heston.png

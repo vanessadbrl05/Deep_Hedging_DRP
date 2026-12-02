@@ -1,0 +1,12 @@
+
+=== training robust (cost 20 bp) ===
+  iter     1  risk    1.1259  (  0.3s)
+  iter   500  risk    0.6572  (106.5s)
+  iter  1000  risk    0.6267  (211.6s)
+  iter  1500  risk    0.6192  (311.5s)
+
+=== training spec_s0.1 (cost 20 bp) ===
+  iter     1  risk    0.5077  (  0.2s)
+  iter   500  risk    0.3656  (105.1s)
+  iter  1000  risk    0.3558  (208.9s)
+  iter  1500  risk    0.3548  (312.9s)

@@ -1,0 +1,12 @@
+
+=== training merton (cost 20 bp) ===
+  iter     1  risk    4.8139  (  0.4s)
+  iter   500  risk    2.0769  (108.1s)
+  iter  1000  risk    1.8420  (213.2s)
+  iter  1500  risk    1.8358  (315.8s)
+
+=== training spec_s0.4 (cost 20 bp) ===
+  iter     1  risk    0.8144  (  0.2s)
+  iter   500  risk    0.7789  (104.3s)
+  iter  1000  risk    0.7684  (207.7s)
+  iter  1500  risk    0.7670  (313.3s)

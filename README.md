@@ -59,8 +59,9 @@ cd code
 | `python step7_heston.py --cost 0.002` | Same, with 20 bp costs | ~7 min |
 | `python step8_risk_ablation.py` | Trains with mean–std, entropic, and CVaR at 20 bp; scores every net under every metric | ~8 min |
 | `python step9_band_network.py` | Extension: no-transaction band network vs MLP, in a 2×2 design with/without the BS delta, at every Step 6 cost | ~35 min |
+| `python step10_robustness.py` | Extension: Step 6/9 hedgers tested under wrong vol, wrong drift, jumps and Heston; band nets trained for robustness | ~15 min |
 
-\*On 4 CPU cores. Steps 3–8 take about 40 minutes; Step 9 needs the Step 6 models and adds about 35 (18 networks; run one process per `--variants` value with `--train-only` to parallelise, then `--eval-only`).
+\*On 4 CPU cores. Steps 3–8 take about 40 minutes; Step 10 needs the Step 6, 7 and 9 outputs (7 networks, parallelise with `--only … --train-only`); Step 9 needs the Step 6 models and adds about 35 (18 networks; run one process per `--variants` value with `--train-only` to parallelise, then `--eval-only`).
 
 To run everything and keep the console logs:
 
@@ -78,8 +79,8 @@ retrained numbers can differ from those below in the third decimal place. The co
 
 | File | Role |
 |---|---|
-| `code/market.py` | GBM (exact) and Heston (full-truncation Euler) path simulators under the real-world measure |
-| `code/black_scholes.py` | BS price, delta, and gamma (torch, vectorised); Heston call price via Fourier inversion |
+| `code/market.py` | GBM (exact), Heston (full-truncation Euler), Merton jump-diffusion and mixed-volatility GBM path simulators under the real-world measure |
+| `code/black_scholes.py` | BS price, delta, and gamma (torch, vectorised); Heston call price via Fourier inversion; Merton series price |
 | `code/hedging.py` | **The single PnL engine** shared by every hedger; BS delta-hedge holdings; Whalley–Wilmott band hedger |
 | `code/risk.py` | mean–std, entropic, and CVaR risk measures; evaluation summary table |
 | `code/model.py` | `HedgeNet`: an MLP shared across time. Inputs: time, log-moneyness, current holding [, vol]. Output: next hedge ratio. `BandNet`: outputs a no-trade band; the holding is the previous holding clamped into it |
@@ -185,6 +186,71 @@ test paths as Step 6; 2×2 design to separate the band structure from knowledge 
   under daily rebalancing, and a hedger trained under the real-world measure can also earn a little from the 5% drift.
 - Figures: `step9_risk_vs_cost.png`, `step9_learned_band.png`, `step9_sample_path.png`.
 
+### Step 10 (extension): robustness outside the training market (entropic risk, 20 bp)
+
+Hedgers trained in the default market (GBM, σ = 20%, μ = 5%) are tested in markets they never saw. The premium
+is always the fair price in the test market, so the numbers are pure hedging risk. Bold marks the best hedger
+that needs no retraining for that column (the specialist row is the reference).
+
+**A. Wrong volatility**
+
+| hedger | σ = 10% | σ = 15% | σ = 20% | σ = 25% | σ = 30% | σ = 40% |
+|---|---|---|---|---|---|---|
+| BS delta, assumes 20% | 0.502 | 0.559 | 0.645 | 0.836 | 1.169 | 2.573 |
+| BS delta, true vol | 0.590 | 0.614 | 0.645 | 0.700 | 0.750 | 0.895 |
+| W–W band, true vol (×0.5) | 0.400 | 0.452 | 0.506 | 0.576 | 0.648 | 0.809 |
+| MLP, trained at 20% | 0.417 | 0.470 | 0.522 | 0.620 | 0.788 | 1.527 |
+| band net, trained at 20% | 0.402 | 0.437 | **0.481** | 0.585 | 0.807 | 1.773 |
+| band net, robust (vol unknown) | 0.443 | 0.510 | 0.554 | 0.583 | 0.626 | 0.916 |
+| band net, vol-aware | **0.361** | **0.423** | 0.482 | **0.548** | **0.613** | **0.755** |
+| band net, specialist | 0.353 | – | 0.481 | – | 0.612 | 0.753 |
+
+- **Hedgers trained at one volatility fail when the true volatility is higher.** At σ = 40% the 20%-trained
+  band net has twice the risk of a delta hedge that knows the true vol (1.77 vs 0.90). It degrades
+  gracefully when vol is lower, and at every σ it is still better than BS delta given the same wrong 20%.
+- **One vol-aware network replaces the specialists.** Trained on σ ~ U[10%, 40%] and told σ, it is within
+  0.2% of the single-σ specialists at 20–40% and 2.4% at 10%, and beats the oracle W–W band at every σ.
+- **Robustness without information costs about 15% at the centre.** The robust net (not told σ) beats the
+  oracle delta hedge from 10% to 30% and avoids the blow-up at 40% (0.92), but at σ = 20% it gives up
+  15% against the specialist (0.554 vs 0.481).
+
+**B. Wrong drift** (σ = 20%)
+
+| hedger | μ = −50% | μ = −20% | μ = +5% | μ = +20% | μ = +50% |
+|---|---|---|---|---|---|
+| BS delta | 0.567 | 0.612 | 0.645 | 0.661 | 0.676 |
+| W–W band (×0.5) | **0.442** | **0.467** | 0.506 | 0.534 | 0.589 |
+| MLP | 0.638 | 0.556 | 0.522 | 0.525 | 0.562 |
+| band net | 0.574 | 0.507 | **0.481** | **0.483** | **0.515** |
+
+- The band net's edge over the symmetric W–W band depends on the drift direction: it grows with positive
+  drift and reverses under negative drift (μ = −20%: band net − W–W [+0.0359, +0.0441]). The learned band,
+  which sits above delta (Step 9), carries a directional bias that the theory band does not have.
+
+**C. Jumps** (Merton: 6 jumps/yr, mean −3%, std 5%; total vol 24.6%) and **D. Heston** (the Step 7 test set)
+
+| hedger | Merton jumps | | hedger | Heston |
+|---|---|---|---|---|
+| BS delta (σ = 20%) | 4.762 | | BS delta, constant vol | 0.767 |
+| BS delta (total vol) | 3.816 | | BS delta, current vol | 0.727 |
+| W–W band (×0.5) | 4.265 | | W–W band, current vol (×0.5) | 0.586 |
+| MLP, GBM-trained | 3.522 | | MLP, GBM-trained | 0.640 |
+| band net, GBM-trained | 3.975 | | band net, GBM-trained | 0.597 |
+| band net, robust | 2.605 | | Step 7 MLP, Heston-trained, vol as state | 0.608 |
+| **band net, Merton-trained** | **1.605** | | **band net, Heston-trained, vol as input** | **0.563** |
+
+- **Jumps break every hedger that has not seen them.** The networks trained at σ = 20% are
+  no better, within noise, than a delta hedge using the total volatility; the robust net does better (2.61);
+  the Merton-trained band net cuts entropic risk by 58% against the best classical hedger
+  (interval [−2.8981, −1.3514]). It does so by accepting a wider PnL (std 1.38 vs 1.06) in
+  exchange for a thinner loss tail. Under jumps the entropic risk is dominated by rare paths, so these
+  estimates are noisy (GBM-trained band net − delta: [−1.5940, +0.3952]).
+- **Stochastic volatility is far more forgiving.** The GBM-trained band net, never shown Heston paths,
+  scores 0.597, better than the Heston-trained MLPs of Step 7 (0.616, 0.608). A band net trained on
+  Heston with the current vol as input reaches 0.563: 7.4% below Step 7's best and 3.8% below the W–W band
+  with current vol ([−0.0265, −0.0187]).
+- Figures: `step10_vol_and_drift.png`, `step10_jumps_and_heston.png`.
+
 ## 5. Known limitations / next steps
 
 - The stochastic-vol benchmark is a minimum-variance delta that uses the BS vega as a proxy for ∂C/∂v.
@@ -194,5 +260,8 @@ test paths as Step 6; 2×2 design to separate the band structure from knowledge 
 - The MLP hedger of Steps 5–8 learns partial adjustment rather than a no-trade band. Step 9 shows this is an
   architectural bias: a band-shaped output fixes it, while feeding the BS delta as an input does not. Steps 7
   and 8 still use the MLP; rerunning them with `BandNet` is a natural next step.
-- Why the learned band sits above delta, more so at higher cost, has not been pinned down.
+- Why the learned band sits above delta, more so at higher cost, has not been pinned down. Step 10 shows it acts
+  as a directional bias: it helps under positive drift and hurts under negative drift.
+- Hedgers are only as good as the market they were trained in when the test market has higher volatility or
+  jumps (Step 10). Training across a parameter range, with the parameter as an input, removes most of this.
 - Only one option and one maturity are covered. The network must be retrained when the contract changes.
