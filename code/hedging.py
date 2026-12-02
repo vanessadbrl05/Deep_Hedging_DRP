@@ -80,16 +80,3 @@ def ww_band_holdings(S, K, sigma, r, T, cost, scale=1.0, risk_aversion=1.0):
         prev = torch.minimum(torch.maximum(prev, d[:, k] - H[:, k]), d[:, k] + H[:, k])
         out[:, k] = prev
     return out
-
-
-def hedge_leg(X, q, cost=0.0):
-    """Trading PnL of one extra hedging instrument (Step 11): gains minus proportional
-    costs, with the same conventions as pnl(): start flat, unwind at maturity, r = 0.
-
-    X: (n, N+1) instrument value paths;  q: (n, N) holdings.  Returns (n,).
-    Total PnL with two instruments = pnl(S, deltas, ...) + hedge_leg(X, q, cost_2).
-    """
-    gains = (q * X.diff(dim=1)).sum(dim=1)
-    flat = torch.zeros(q.shape[0], 1, dtype=q.dtype)
-    trades = torch.cat([q, flat], dim=1) - torch.cat([flat, q], dim=1)
-    return gains - cost * (trades.abs() * X).sum(dim=1)

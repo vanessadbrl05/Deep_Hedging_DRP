@@ -121,33 +121,3 @@ def simulate_merton(p: MertonParams, n_paths: int, generator: torch.Generator | 
     log_inc = (p.mu - 0.5 * p.sigma**2 - p.lam * p.kappa) * dt + p.sigma * dt**0.5 * Z + J
     log_S = torch.cat([torch.zeros(n_paths, 1), log_inc.cumsum(dim=1)], dim=1)
     return p.S0 * torch.exp(log_S)
-
-
-def variance_swap_dv(p: HestonParams, T_swap: float, vol_strike: float = 0.2):
-    """Sensitivity of the scaled variance-swap value to the current variance at each
-    rebalancing date t_0 .. t_{N-1}:  dX/dv = scale * (1 - exp(-kappa (T_swap - t))) / kappa."""
-    t = time_grid(p.T, p.n_steps)[:-1]
-    scale = 1e4 / (T_swap * 2 * 100 * vol_strike)
-    return scale * (1 - torch.exp(-p.kappa * (T_swap - t))) / p.kappa
-
-
-def variance_swap_path(p: HestonParams, V: torch.Tensor, T_swap: float, vol_strike: float = 0.2):
-    """Value path of the floating leg of a variance swap maturing at T_swap >= p.T (Step 11).
-
-    The swap pays the integrated variance int_0^{T_swap} v_s ds. Its value at t is the
-    variance accrued so far plus the expected remainder, which under Heston is
-        E_t[int_t^{T_swap} v_s ds] = theta (T_swap - t) + (v_t - theta) (1 - e^{-kappa (T_swap - t)}) / kappa
-    (same kappa, theta under the pricing measure: no variance risk premium, as elsewhere
-    in this project). Quoted per unit of VEGA NOTIONAL, the market convention: divided by
-    T_swap * 2 * strike and expressed in vol points, so the value is about 10 at 20% vol
-    and moves by about 1 when the swap's fair volatility moves by one point.
-
-    V: (n, N+1) variance paths.  Returns X: (n, N+1).
-    """
-    t = time_grid(p.T, p.n_steps)
-    dt = p.T / p.n_steps
-    v_pos = V.clamp(min=0.0)
-    accrued = torch.cat([torch.zeros(V.shape[0], 1), (v_pos[:, :-1] * dt).cumsum(dim=1)], dim=1)
-    rem = T_swap - t
-    expected = p.theta * rem + (v_pos - p.theta) * (1 - torch.exp(-p.kappa * rem)) / p.kappa
-    return (accrued + expected) * 1e4 / (T_swap * 2 * 100 * vol_strike)

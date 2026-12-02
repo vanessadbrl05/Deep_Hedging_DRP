@@ -1,6 +1,0 @@
-
-=== training two_c0_s0 ===
-  iter     1  risk    0.1400  (  0.4s)
-  iter   500  risk    0.0674  (115.2s)
-  iter  1000  risk    0.0636  (235.4s)
-  iter  1500  risk    0.0630  (353.3s)
