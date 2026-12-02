@@ -13,14 +13,18 @@ position, which is exactly why it overtrades when trading is costly.
 import torch
 from torch import nn
 
+from black_scholes import bs_call_delta
+
 
 class HedgeNet(nn.Module):
     def __init__(self, K: float, T: float, sigma_ref: float = 0.2,
-                 use_variance: bool = False, hidden: int = 64, depth: int = 3):
+                 use_variance: bool = False, hidden: int = 64, depth: int = 3,
+                 delta_input: bool = False):
         super().__init__()
         self.K, self.T, self.sigma_ref = K, T, sigma_ref
         self.use_variance = use_variance
-        n_in = 3 + int(use_variance)
+        self.delta_input = delta_input   # Step 9 ablation: also feed the BS delta
+        n_in = 3 + int(use_variance) + int(delta_input)
         layers, d = [], n_in
         for _ in range(depth):
             layers += [nn.Linear(d, hidden), nn.SiLU()]
@@ -39,6 +43,9 @@ class HedgeNet(nn.Module):
             feats = [torch.full((n, 1), k / n_steps), log_m[:, k:k + 1], prev]
             if self.use_variance:
                 feats.append(V[:, k:k + 1].clamp(min=0).sqrt() / self.sigma_ref)
+            if self.delta_input:
+                tau = self.T * (1 - k / n_steps)
+                feats.append(bs_call_delta(S[:, k:k + 1], self.K, tau, self.sigma_ref))
             prev = self.net(torch.cat(feats, dim=1))
             out.append(prev)
         return torch.cat(out, dim=1)
@@ -53,4 +60,73 @@ class HedgeNet(nn.Module):
                  prev.view(-1, 1)]
         if self.use_variance:
             feats.append((vol / self.sigma_ref).view(-1, 1))
+        if self.delta_input:
+            tau = self.T * (1 - k / n_steps)
+            feats.append(bs_call_delta(S, self.K, tau, self.sigma_ref).view(-1, 1))
         return self.net(torch.cat(feats, dim=1)).squeeze(1)
+
+
+class BandNet(nn.Module):
+    """Step 9 — no-transaction band network (Imaki et al., 2021).
+
+    Instead of the next holding, the network outputs a BAND [lo_k, hi_k] and the
+    holding is the previous holding clamped into it:
+
+        delta_k = min( max(delta_{k-1}, lo_k), hi_k )
+
+    Inside the band nothing is traded; outside, we trade to the nearest edge. This
+    is the structure of the optimal policy under proportional costs (Davis, Panas &
+    Zariphopoulou 1993; Whalley & Wilmott 1997), built into the architecture, so
+    "do nothing" no longer has to be approximated by a smooth MLP.
+
+    The network sees only (t_k/T, scaled log-moneyness) and outputs a centre and a
+    half-width:  lo = centre - softplus(w),  hi = centre + softplus(w).
+    With anchor_delta=True the centre is BS delta + network output (the network
+    only learns a correction and the width); with False it must learn the whole
+    curve itself.
+    """
+
+    def __init__(self, K: float, T: float, sigma_ref: float = 0.2,
+                 anchor_delta: bool = True, hidden: int = 64, depth: int = 3):
+        super().__init__()
+        self.K, self.T, self.sigma_ref = K, T, sigma_ref
+        self.anchor_delta = anchor_delta
+        layers, d = [], 2
+        for _ in range(depth):
+            layers += [nn.Linear(d, hidden), nn.SiLU()]
+            d = hidden
+        layers.append(nn.Linear(d, 2))
+        self.net = nn.Sequential(*layers)
+        # Start with a narrow band (softplus(-4) ~ 0.018). A wide initial band would
+        # contain the starting position 0 everywhere, so nothing would trade and no
+        # gradient would reach the bounds.
+        with torch.no_grad():
+            self.net[-1].bias[1] = -4.0
+
+    def bounds(self, k: int, n_steps: int, S: torch.Tensor):
+        """Band (lo, hi) at step k for spots S of shape (n,). Differentiable."""
+        n = S.shape[0]
+        log_m = (torch.log(S / self.K) / (self.sigma_ref * self.T**0.5)).view(-1, 1)
+        out = self.net(torch.cat([torch.full((n, 1), k / n_steps), log_m], dim=1))
+        centre, half = out[:, 0], torch.nn.functional.softplus(out[:, 1])
+        if self.anchor_delta:
+            centre = centre + bs_call_delta(S, self.K, self.T * (1 - k / n_steps), self.sigma_ref)
+        return centre - half, centre + half
+
+    def forward(self, S: torch.Tensor, V: torch.Tensor | None = None) -> torch.Tensor:
+        """S: (n, N+1) paths. Returns deltas (n, N). V is accepted and ignored."""
+        n, n_steps = S.shape[0], S.shape[1] - 1
+        prev = torch.zeros(n)
+        out = []
+        for k in range(n_steps):
+            lo, hi = self.bounds(k, n_steps, S[:, k])
+            prev = torch.minimum(torch.maximum(prev, lo), hi)
+            out.append(prev)
+        return torch.stack(out, dim=1)
+
+    @torch.no_grad()
+    def policy(self, k: int, n_steps: int, S: torch.Tensor, prev: torch.Tensor,
+               vol: torch.Tensor | None = None) -> torch.Tensor:
+        """Holding chosen at step k from spots S and current holdings prev (for plotting)."""
+        lo, hi = self.bounds(k, n_steps, S)
+        return torch.minimum(torch.maximum(prev, lo), hi)

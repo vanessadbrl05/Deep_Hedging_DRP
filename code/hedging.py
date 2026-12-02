@@ -18,7 +18,7 @@ paths — which is what makes the comparison fair.
 """
 import torch
 
-from black_scholes import bs_call_delta
+from black_scholes import bs_call_delta, bs_call_gamma
 
 
 def call_payoff(S: torch.Tensor, K: float) -> torch.Tensor:
@@ -55,3 +55,28 @@ def delta_hedge_holdings(S, K, sigma, r, T):
     tau = (T - t[:-1]).expand(S.shape[0], -1)
     sig = sigma[:, :-1] if torch.is_tensor(sigma) and sigma.dim() == 2 else sigma
     return bs_call_delta(S[:, :-1], K, tau, sig, r)
+
+
+def ww_band_halfwidth(S, K, sigma, r, T_minus_t, cost, scale=1.0, risk_aversion=1.0):
+    """Whalley & Wilmott (1997) asymptotic no-trade band half-width around BS delta:
+        H = scale * ( 3/2 * exp(-r tau) * c * S * Gamma^2 / gamma )^(1/3)
+    (small costs, continuous trading, exponential utility with risk aversion gamma)."""
+    G = bs_call_gamma(S, K, T_minus_t, sigma, r)
+    disc = torch.exp(-r * torch.as_tensor(T_minus_t, dtype=torch.float32))
+    return scale * (1.5 * disc * cost * S * G**2 / risk_aversion) ** (1 / 3)
+
+
+def ww_band_holdings(S, K, sigma, r, T, cost, scale=1.0, risk_aversion=1.0):
+    """Classical band hedger: keep the holding inside [delta - H, delta + H],
+    trading to the nearest edge when it falls outside. Starts flat."""
+    n, n_steps = S.shape[0], S.shape[1] - 1
+    t = torch.linspace(0.0, T, n_steps + 1)
+    tau = (T - t[:-1]).expand(n, -1)
+    d = bs_call_delta(S[:, :-1], K, tau, sigma, r)
+    H = ww_band_halfwidth(S[:, :-1], K, sigma, r, tau, cost, scale, risk_aversion)
+    out = torch.empty_like(d)
+    prev = torch.zeros(n)
+    for k in range(n_steps):
+        prev = torch.minimum(torch.maximum(prev, d[:, k] - H[:, k]), d[:, k] + H[:, k])
+        out[:, k] = prev
+    return out
