@@ -67,3 +67,16 @@ def heston_call_price(S0, K, T, r, v0, kappa, theta, xi, rho):
     P1 = 0.5 + quad(p1_integrand, 1e-8, 200, limit=500)[0] / np.pi
     P2 = 0.5 + quad(p2_integrand, 1e-8, 200, limit=500)[0] / np.pi
     return S0 * P1 - K * np.exp(-r * T) * P2
+
+
+def merton_call_price(S0, K, T, r, sigma, lam, mu_j, sigma_j, n_terms=60):
+    """Merton (1976) jump-diffusion call price: a Poisson-weighted sum of BS prices."""
+    kappa = math.exp(mu_j + 0.5 * sigma_j**2) - 1
+    lam2 = lam * (1 + kappa)
+    price, w = 0.0, math.exp(-lam2 * T)          # w = Poisson(lam2 T) weight of n jumps
+    for n in range(n_terms):
+        sig_n = math.sqrt(sigma**2 + n * sigma_j**2 / T)
+        r_n = r - lam * kappa + n * math.log(1 + kappa) / T
+        price += w * bs_call_price(S0, K, T, sig_n, r_n).item()
+        w *= lam2 * T / (n + 1)
+    return price

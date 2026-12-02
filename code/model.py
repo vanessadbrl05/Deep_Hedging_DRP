@@ -87,11 +87,13 @@ class BandNet(nn.Module):
     """
 
     def __init__(self, K: float, T: float, sigma_ref: float = 0.2,
-                 anchor_delta: bool = True, hidden: int = 64, depth: int = 3):
+                 anchor_delta: bool = True, hidden: int = 64, depth: int = 3,
+                 use_variance: bool = False):
         super().__init__()
         self.K, self.T, self.sigma_ref = K, T, sigma_ref
         self.anchor_delta = anchor_delta
-        layers, d = [], 2
+        self.use_variance = use_variance   # Step 10: current vol as input and in the anchor
+        layers, d = [], 2 + int(use_variance)
         for _ in range(depth):
             layers += [nn.Linear(d, hidden), nn.SiLU()]
             d = hidden
@@ -103,23 +105,28 @@ class BandNet(nn.Module):
         with torch.no_grad():
             self.net[-1].bias[1] = -4.0
 
-    def bounds(self, k: int, n_steps: int, S: torch.Tensor):
-        """Band (lo, hi) at step k for spots S of shape (n,). Differentiable."""
+    def bounds(self, k: int, n_steps: int, S: torch.Tensor, vol: torch.Tensor | None = None):
+        """Band (lo, hi) at step k for spots S of shape (n,) [and vols of shape (n,)]. Differentiable."""
         n = S.shape[0]
         log_m = (torch.log(S / self.K) / (self.sigma_ref * self.T**0.5)).view(-1, 1)
-        out = self.net(torch.cat([torch.full((n, 1), k / n_steps), log_m], dim=1))
+        feats = [torch.full((n, 1), k / n_steps), log_m]
+        if self.use_variance:
+            feats.append((vol / self.sigma_ref).view(-1, 1))
+        out = self.net(torch.cat(feats, dim=1))
         centre, half = out[:, 0], torch.nn.functional.softplus(out[:, 1])
         if self.anchor_delta:
-            centre = centre + bs_call_delta(S, self.K, self.T * (1 - k / n_steps), self.sigma_ref)
+            sig = vol if self.use_variance else self.sigma_ref
+            centre = centre + bs_call_delta(S, self.K, self.T * (1 - k / n_steps), sig)
         return centre - half, centre + half
 
     def forward(self, S: torch.Tensor, V: torch.Tensor | None = None) -> torch.Tensor:
-        """S: (n, N+1) paths. Returns deltas (n, N). V is accepted and ignored."""
+        """S: (n, N+1) paths [, V: (n, N+1) variance paths, used only if use_variance]. Returns deltas (n, N)."""
         n, n_steps = S.shape[0], S.shape[1] - 1
         prev = torch.zeros(n)
         out = []
         for k in range(n_steps):
-            lo, hi = self.bounds(k, n_steps, S[:, k])
+            vol = V[:, k].clamp(min=1e-8).sqrt() if self.use_variance else None
+            lo, hi = self.bounds(k, n_steps, S[:, k], vol)
             prev = torch.minimum(torch.maximum(prev, lo), hi)
             out.append(prev)
         return torch.stack(out, dim=1)
@@ -128,5 +135,5 @@ class BandNet(nn.Module):
     def policy(self, k: int, n_steps: int, S: torch.Tensor, prev: torch.Tensor,
                vol: torch.Tensor | None = None) -> torch.Tensor:
         """Holding chosen at step k from spots S and current holdings prev (for plotting)."""
-        lo, hi = self.bounds(k, n_steps, S)
+        lo, hi = self.bounds(k, n_steps, S, vol)
         return torch.minimum(torch.maximum(prev, lo), hi)

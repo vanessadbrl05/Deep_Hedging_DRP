@@ -13,7 +13,8 @@ from hedging import pnl
 
 def train(model, sampler, payoff_fn, premium, risk_fn, cost=0.0, r=0.0, T=1.0,
           n_iters=2000, batch=4096, lr=3e-3, log_every=250, seed=0):
-    """sampler(n, generator) -> (S, V_or_None);  payoff_fn(S) -> (n,) payoff."""
+    """sampler(n, generator) -> (S, V_or_None);  payoff_fn(S) -> (n,) payoff.
+    premium: a float, or a function (S, V) -> (n,) for markets where it varies by path."""
     torch.manual_seed(seed)
     g = torch.Generator().manual_seed(seed + 12345)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
@@ -23,7 +24,8 @@ def train(model, sampler, payoff_fn, premium, risk_fn, cost=0.0, r=0.0, T=1.0,
     for it in range(1, n_iters + 1):
         S, V = sampler(batch, g)
         deltas = model(S, V)
-        loss = risk_fn(pnl(S, deltas, payoff_fn(S), premium, cost, r, T))
+        prem = premium(S, V) if callable(premium) else premium   # per-path premium (Step 10)
+        loss = risk_fn(pnl(S, deltas, payoff_fn(S), prem, cost, r, T))
         opt.zero_grad()
         loss.backward()
         opt.step()
