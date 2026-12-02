@@ -1,0 +1,45 @@
+
+stock cost 0 bp, swap cost 0%
+  delta       risk  0.1570  std 0.519  CVaR99 1.689  mean -0.009  turnover stock 2.76 swap 0.000  R2(real. vol) 0.45
+  stock_net   risk  0.1466  std 0.494  CVaR99 1.622  mean -0.015  turnover stock 2.70 swap 0.000  R2(real. vol) 0.28
+  delta_vega  risk  0.0899  std 0.395  CVaR99 1.291  mean -0.009  turnover stock 2.76 swap 0.421  R2(real. vol) 0.07
+  two_net     risk  0.0610  std 0.388  CVaR99 1.185  mean +0.015  turnover stock 2.93 swap 0.459  R2(real. vol) 0.00
+    two_net-stock_net      -0.0855  [-0.0919, -0.0795]
+    two_net-delta_vega     -0.0289  [-0.0322, -0.0255]
+    delta_vega-stock_net   -0.0567  [-0.0626, -0.0507]
+    stock_net-delta        -0.0104  [-0.0127, -0.0081]
+
+stock cost 20 bp, swap cost 0%
+  delta       risk  0.7273  std 0.530  CVaR99 2.412  mean -0.567  turnover stock 2.76 swap 0.000  R2(real. vol) 0.33
+  ww          risk  0.5856  std 0.592  CVaR99 2.302  mean -0.395  turnover stock 1.90 swap 0.000  R2(real. vol) 0.22
+  stock_net   risk  0.5632  std 0.628  CVaR99 2.166  mean -0.363  turnover stock 1.69 swap 0.000  R2(real. vol) 0.13
+  delta_vega  risk  0.6812  std 0.462  CVaR99 2.069  mean -0.567  turnover stock 2.76 swap 0.421  R2(real. vol) 0.09
+  two_net     risk  0.4733  std 0.527  CVaR99 1.786  mean -0.338  turnover stock 1.68 swap 0.747  R2(real. vol) 0.00
+    two_net-stock_net      -0.0899  [-0.0967, -0.0834]
+    two_net-delta_vega     -0.2080  [-0.2153, -0.2004]
+    delta_vega-stock_net   +0.1181  [+0.1086, +0.1270]
+    stock_net-delta        -0.1641  [-0.1716, -0.1565]
+
+stock cost 20 bp, swap cost 1%
+  delta       risk  0.7273  std 0.530  CVaR99 2.412  mean -0.567  turnover stock 2.76 swap 0.000  R2(real. vol) 0.33
+  ww          risk  0.5856  std 0.592  CVaR99 2.302  mean -0.395  turnover stock 1.90 swap 0.000  R2(real. vol) 0.22
+  stock_net   risk  0.5632  std 0.628  CVaR99 2.166  mean -0.363  turnover stock 1.69 swap 0.000  R2(real. vol) 0.13
+  delta_vega  risk  0.7218  std 0.462  CVaR99 2.117  mean -0.607  turnover stock 2.76 swap 0.421  R2(real. vol) 0.09
+  two_net     risk  0.5142  std 0.526  CVaR99 1.859  mean -0.378  turnover stock 1.77 swap 0.212  R2(real. vol) 0.00
+    two_net-stock_net      -0.0489  [-0.0541, -0.0438]
+    two_net-delta_vega     -0.2076  [-0.2148, -0.2002]
+    delta_vega-stock_net   +0.1587  [+0.1492, +0.1675]
+    stock_net-delta        -0.1641  [-0.1716, -0.1565]
+
+stock cost 20 bp, swap cost 5%
+  delta       risk  0.7273  std 0.530  CVaR99 2.412  mean -0.567  turnover stock 2.76 swap 0.000  R2(real. vol) 0.33
+  ww          risk  0.5856  std 0.592  CVaR99 2.302  mean -0.395  turnover stock 1.90 swap 0.000  R2(real. vol) 0.22
+  stock_net   risk  0.5632  std 0.628  CVaR99 2.166  mean -0.363  turnover stock 1.69 swap 0.000  R2(real. vol) 0.13
+  delta_vega  risk  0.8850  std 0.461  CVaR99 2.313  mean -0.769  turnover stock 2.76 swap 0.421  R2(real. vol) 0.06
+  two_net     risk  0.5639  std 0.626  CVaR99 2.168  mean -0.366  turnover stock 1.70 swap 0.000  R2(real. vol) 0.13
+    two_net-stock_net      +0.0007  [+0.0001, +0.0013]
+    two_net-delta_vega     -0.3211  [-0.3299, -0.3122]
+    delta_vega-stock_net   +0.3218  [+0.3127, +0.3307]
+    stock_net-delta        -0.1641  [-0.1716, -0.1565]
+  saved results/step11_risk_by_scenario.png
+  saved results/step11_floor.png

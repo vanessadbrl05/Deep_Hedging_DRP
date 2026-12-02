@@ -1,0 +1,6 @@
+
+=== training two_c0.002_s0.01 ===
+  iter     1  risk    0.6451  (  0.4s)
+  iter   500  risk    0.5377  (112.5s)
+  iter  1000  risk    0.5193  (230.6s)
+  iter  1500  risk    0.5197  (346.9s)

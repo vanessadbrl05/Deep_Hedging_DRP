@@ -60,6 +60,7 @@ cd code
 | `python step8_risk_ablation.py` | Trains with mean–std, entropic, and CVaR at 20 bp; scores every net under every metric | ~8 min |
 | `python step9_band_network.py` | Extension: no-transaction band network vs MLP, in a 2×2 design with/without the BS delta, at every Step 6 cost | ~35 min |
 | `python step10_robustness.py` | Extension: Step 6/9 hedgers tested under wrong vol, wrong drift, jumps and Heston; band nets trained for robustness | ~15 min |
+| `python step11_second_instrument.py` | Extension: Heston with a variance swap as a second hedging instrument; two-asset band net vs stock-only and delta–vega | ~12 min |
 
 \*On 4 CPU cores. Steps 3–8 take about 40 minutes; Step 10 needs the Step 6, 7 and 9 outputs (7 networks, parallelise with `--only … --train-only`); Step 9 needs the Step 6 models and adds about 35 (18 networks; run one process per `--variants` value with `--train-only` to parallelise, then `--eval-only`).
 
@@ -81,9 +82,9 @@ retrained numbers can differ from those below in the third decimal place. The co
 |---|---|
 | `code/market.py` | GBM (exact), Heston (full-truncation Euler), Merton jump-diffusion and mixed-volatility GBM path simulators under the real-world measure |
 | `code/black_scholes.py` | BS price, delta, and gamma (torch, vectorised); Heston call price via Fourier inversion; Merton series price |
-| `code/hedging.py` | **The single PnL engine** shared by every hedger; BS delta-hedge holdings; Whalley–Wilmott band hedger |
+| `code/hedging.py` | **The single PnL engine** shared by every hedger; BS delta-hedge holdings; Whalley–Wilmott band hedger; `hedge_leg` for extra instruments |
 | `code/risk.py` | mean–std, entropic, and CVaR risk measures; evaluation summary table |
-| `code/model.py` | `HedgeNet`: an MLP shared across time. Inputs: time, log-moneyness, current holding [, vol]. Output: next hedge ratio. `BandNet`: outputs a no-trade band; the holding is the previous holding clamped into it |
+| `code/model.py` | `HedgeNet`: an MLP shared across time. Inputs: time, log-moneyness, current holding [, vol]. Output: next hedge ratio. `BandNet`: outputs a no-trade band; the holding is the previous holding clamped into it. `TwoAssetBandNet`: one band per instrument (stock and variance swap) |
 | `code/train.py` | Adam with cosine LR decay; a fresh batch of 4,096 simulated paths at every iteration |
 | `code/common.py` | Default market, fixed 20,000-path test set, save helpers |
 
@@ -251,12 +252,40 @@ that needs no retraining for that column (the specialist row is the reference).
   with current vol ([−0.0265, −0.0187]).
 - Figures: `step10_vol_and_drift.png`, `step10_jumps_and_heston.png`.
 
+### Step 11 (extension): a variance swap as a second hedging instrument (Heston, entropic risk)
+
+Step 7's floor comes from variance risk that the stock cannot hedge. Here the hedger may also trade a variance
+swap maturing 30 days after the option, valued in closed form under Heston and quoted per unit of vega notional
+(worth 10 at 20% vol). `TwoAssetBandNet` outputs one no-trade band per instrument, anchored on the classical
+delta–vega hedge. Same Heston test set and premium as Step 7; the swap's cost is a fraction of its value.
+
+| hedger | stock 0 bp, swap 0% | stock 20 bp, swap 0% | stock 20 bp, swap 1% | stock 20 bp, swap 5% |
+|---|---|---|---|---|
+| BS delta, current vol | 0.157 | 0.727 | 0.727 | 0.727 |
+| W–W band, current vol (×0.5) | – | 0.586 | 0.586 | 0.586 |
+| band net, stock only | 0.147 | 0.563 | 0.563 | **0.563** |
+| classical delta–vega (stock + swap) | 0.090 | 0.681 | 0.722 | 0.885 |
+| band net, stock + swap | **0.061** | **0.473** | **0.514** | 0.564 |
+
+- **The floor disappears.** Without costs the PnL std falls from 0.494 (stock only) to 0.388, close to the
+  0.36 of the constant-volatility market, and entropic risk falls by 58% (0.147 → 0.061; CVaR99
+  1.62 → 1.19). The share of PnL variance explained by realised volatility goes from 0.28 to 0.00
+  (`step11_floor.png`).
+- **The network beats the classical delta–vega hedge in every scenario**, by 32% without costs
+  ([−0.0322, −0.0255]). With costs the classical hedge is worse than not using the swap at all
+  (0.681 vs 0.563 for the stock-only band net at 20 bp), because it rebalances both legs every day.
+- **The network learns when the second instrument is worth its cost.** With 20 bp on the stock: a free swap
+  cuts risk by 16%; a 1% swap by 9%, with swap turnover down from 0.75 to 0.21; at 5% it
+  stops trading the swap altogether (turnover 0.000) and matches the stock-only hedger (0.564 vs 0.563).
+- Figures: `step11_risk_by_scenario.png`, `step11_floor.png`.
+
 ## 5. Known limitations / next steps
 
 - The stochastic-vol benchmark is a minimum-variance delta that uses the BS vega as a proxy for ∂C/∂v.
   An exact Heston delta and vega (from the Fourier price) would be a stronger baseline.
-- Under Heston only the stock is traded. Adding a variance swap or an ATM option as a second instrument
-  (as Buehler et al. do) would make the market approximately complete again.
+- The variance swap of Step 11 is idealised: it pays continuously integrated variance, has no variance risk
+  premium, and its cost is a simple fraction of its value. A listed option priced along the paths would be a
+  more realistic second instrument. The delta–vega benchmark uses the BS vega, not the exact Heston one.
 - The MLP hedger of Steps 5–8 learns partial adjustment rather than a no-trade band. Step 9 shows this is an
   architectural bias: a band-shaped output fixes it, while feeding the BS delta as an input does not. Steps 7
   and 8 still use the MLP; rerunning them with `BandNet` is a natural next step.
